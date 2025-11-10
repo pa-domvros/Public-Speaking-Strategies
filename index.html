@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Public Speaking Strategies — Light Mode</title>
+  <style>
+    :root{
+      --bg:#f7f7fb;
+      --panel:#ffffff;
+      --text:#0f172a;
+      --muted:#475569;
+      --border:#e5e7eb;
+      --success:#16a34a;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+    header.sticky{
+      position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);border-bottom:1px solid var(--border)
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:18px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:1px solid var(--border);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+    h1{margin:0 0 4px;font-size:clamp(22px,3.2vw,36px);letter-spacing:.2px}
+    .sub{color:var(--muted);margin:0 0 14px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .controls input[type="search"]{
+      flex:1 1 260px;background:var(--panel);border:1px solid var(--border);color:var(--text);
+      padding:10px 12px;border-radius:12px;outline:none;box-shadow:0 1px 0 #00000008
+    }
+    .btn{
+      appearance:none;border:1px solid var(--border);border-radius:12px;padding:10px 14px;cursor:pointer;
+      background:#ffffff;color:#0f172a;font-weight:600;transition:.15s transform,.15s background;
+      box-shadow:0 1px 0 #00000008
+    }
+    .btn:hover{transform:translateY(-1px);background:#f9fafb}
+    .btn.danger{background:#ef4444;border-color:#ef4444;color:#fff}
+    .grid{
+      display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      padding:18px
+    }
+    .card{
+      background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden;position:relative;
+      box-shadow:0 10px 20px rgba(0,0,0,.03), 0 2px 4px rgba(0,0,0,.05)
+    }
+    .card-head{
+      display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border);
+      cursor:pointer;user-select:none;color:#ffffff;background:var(--accent, #2563eb);
+    }
+    .num{
+      min-width:38px;height:38px;display:grid;place-items:center;border-radius:10px;
+      background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);
+      font-weight:800;color:#ffffff
+    }
+    .emoji{font-size:28px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+    .title{font-weight:800;font-size:16px}
+    .rule-actions{margin-left:auto;display:flex;gap:8px}
+    .chip{
+      font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.45);color:#ffffffa6
+    }
+    .body{padding:14px 16px;display:none}
+    .body.open{display:block}
+    ul{padding-left:18px;margin:8px 0 0}
+    li{margin:6px 0}
+    .bar{height:10px;background:#e2e8f0;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+    .bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--success),#22c55e);transition:width .3s}
+    .progress{display:flex;gap:12px;align-items:center;color:#0f172a}
+    footer.app-footer{text-align:center;color:#64748b;font-size:12px;padding:18px 12px 28px;border-top:1px solid var(--border);background:var(--panel)}
+    .done{position:absolute;right:10px;top:10px;background:#16a34a;color:#fff;padding:6px 8px;border-radius:10px;font-size:12px;display:none}
+    .card.done .done{display:inline-block}
+    .card.done{outline:2px solid #22c55e66}
+    .small{font-size:12px;color:#6b7280}
+    .kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:1px 4px;font-weight:700;background:#fff}
+    .inline-btn{font-size:12px;border-radius:8px;padding:6px 10px;border:1px dashed var(--border);background:#f8fafc;color:#0f172a;cursor:pointer}
+    .inline-btn:hover{background:#eef2ff}
+    .highlight{animation:blink 1.2s 3}
+    @keyframes blink{50%{outline:3px solid #f59e0b}}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+<header class="sticky">
+  <div class="wrap">
+    <div class="brand">
+      <img src="pdhub-logo.png" alt="Panagiotis Domvros EFL Hub logo" />
+      <div>
+        <h1>Public Speaking Strategies</h1>
+        <p class="sub">Tap a card to expand. Mark items as done to fill the progress bar.</p>
+      </div>
+    </div>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search rules or keywords…" />
+      <button class="btn" id="random">🎲 Random</button>
+      <button class="btn" id="showPending">Show pending</button>
+      <button class="btn" id="speakAll">🔊 Speak all</button>
+      <button class="btn danger" id="reset">Reset progress</button>
+    </div>
+    <div class="progress" style="margin-top:10px">
+      <span>Progress:</span>
+      <div class="bar" style="flex:1"><span id="bar"></span></div>
+      <span id="pct">0%</span>
+    </div>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<footer class="app-footer">
+  ✨✍️ Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨
+</footer>
+
+<script>
+const rules = [
+  { id:1,color:"#ef4444",emoji:"👀",title:"The 3-Second Eye Contact Rule",
+    bullets:["Hold eye contact for 2–3 seconds, then shift.","Sweep the room slowly—don’t dart around."],
+    exercise:"Pick any line from your talk. Deliver it while holding eye contact with one person for ~3 seconds, then shift to another." },
+  { id:2,color:"#f59e0b",emoji:"💬",title:"The One-Line Opening",
+    bullets:["Start with a single, clear sentence.","Say what this is about and why it matters."],
+    exercise:"Write your opener in 15 words or fewer. Read it once, then remove 3 more words." },
+  { id:3,color:"#3b82f6",emoji:"⏸️",title:"Power Pause",
+    bullets:["Pause ~2 seconds after key lines.","Don't rush into the next sentence."],
+    exercise:"Practice a sentence with meaning. Count 'one-one-thousand, two-one-thousand' before your next sentence." },
+  { id:4,color:"#8b5cf6",emoji:"✂️🗣️",title:"The Filler Word Test",
+    bullets:["Cut words like 'just', 'I think', 'sort of', 'like'.","Say it out loud and trim what you don’t need."],
+    exercise:"Record yourself reading a paragraph. Play it back and tally fillers—then re-record cutting them." },
+  { id:5,color:"#10b981",emoji:"🤲",title:"Palm-Up Principle",
+    bullets:["Speak with open hands facing up.","Avoid pointing or crossing your arms."],
+    exercise:"Deliver a sentence twice: once with crossed arms and once palms-up. Notice the change in tone." },
+  { id:6,color:"#06b6d4",emoji:"🧍‍♂️➡️",title:"Stand-and-Deliver",
+    bullets:["Plant your feet for important points.","Move only when switching topic or energy."],
+    exercise:"Mark two spots on the floor. Speak point A while planted, walk to point B only when changing topics." },
+  { id:7,color:"#ec4899",emoji:"⏱️📖",title:"The 90-Second Story Rule",
+    bullets:["Keep a story under 90 seconds.","Focus on the moment, not the backstory."],
+    exercise:"Tell a story and time it. Edit until it fits under 1:30 without losing the core moment." },
+  { id:8,color:"#84cc16",emoji:"3️⃣",title:"Rule of Three",
+    bullets:["Group ideas into three parts.","Audiences remember threes better than twos or fives."],
+    exercise:"Rewrite any list from your talk into three concise buckets." },
+  { id:9,color:"#fb923c",emoji:"🔟",title:"The First 10% Rule",
+    bullets:["Nail the opening—the first minute sets the tone.","Invest extra prep time in your first 10%."],
+    exercise:"Rehearse only your first 60–90 seconds five times in a row, polishing each pass." },
+  { id:10,color:"#0ea5e9",emoji:"🧘‍♀️🔇",title:"The Silent Reset",
+    bullets:["If nerves spike, pause and breathe.","Ground yourself; let silence reset the room."],
+    exercise:"Inhale for 4, hold for 4, exhale for 6. Then resume with your next line." },
+  { id:11,color:"#22c55e",emoji:"🎤🗣️",title:"Out-Loud Rehearsal",
+    bullets:["Don’t rehearse only in your head.","Practice out loud and time yourself."],
+    exercise:"Run a 2-minute section out loud and check the clock. Adjust wording to fit." },
+
+  { id:12,color:"#7c3aed",emoji:"🧭",title:"What? So what? Now what?",
+    bullets:["State the idea (what).","Explain why it matters (so what).","Give the next step (now what)."],
+    exercise:"Draft three lines for your main point—one for each question—and read them as a compact sequence." },
+  { id:13,color:"#e11d48",emoji:"🪧",title:"Signpost Your Structure",
+    bullets:["Use cues like 'First… Next… Finally…'.","Repeat section headers to orient listeners."],
+    exercise:"Write a 10-second signpost for each section of your talk and rehearse them out loud." },
+  { id:14,color:"#65a30d",emoji:"🖼️🎙️",title:"Cut Slide Text (Redundancy)",
+    bullets:["Prefer visuals + narration to dense bullets.","Don’t read slides to the audience."],
+    exercise:"Take one busy slide and turn it into a single image or graph with a spoken explanation." },
+  { id:15,color:"#0284c7",emoji:"🎯",title:"Start Where They Are",
+    bullets:["Link new ideas to what the audience already knows.","Use familiar metaphors and simple language."],
+    exercise:"Write one analogy that maps your concept to a common experience for this audience." },
+  { id:16,color:"#a855f7",emoji:"👀👂",title:"Read the Room & Adapt",
+    bullets:["Watch faces and body language.","Adjust pace, examples, or tone based on reactions."],
+    exercise:"Plan two alternative examples you can swap in if attention dips." },
+  { id:17,color:"#b45309",emoji:"⚡🗣️",title:"PREP for Impromptu",
+    bullets:["Point → Reason → Example → Point.","Keeps answers tight when you're on the spot."],
+    exercise:"Answer a random question using PREP and time it under 45 seconds." },
+  { id:18,color:"#059669",emoji:"❓🏁",title:"Headline Answers in Q&A",
+    bullets:["Lead with the takeaway sentence.","Then add one or two supporting points."],
+    exercise:"Write headline answers to three likely questions you’ll get." },
+  { id:19,color:"#f43f5e",emoji:"🎤🎶",title:"Warm Up Your Voice",
+    bullets:["Breathe low and slow; release jaw and tongue.","Vary pitch, pace, and volume for presence."],
+    exercise:"Do 2 minutes of lip trills and humming scales before you speak." },
+  { id:20,color:"#0d9488",emoji:"🎥📝",title:"Record & Review Rehearsals",
+    bullets:["Video exposes fillers and fidgets fast.","Iterate: review, adjust, re-record."],
+    exercise:"Record a 90-second segment; write three changes; record again applying them." },
+  { id:21,color:"#c026d3",emoji:"🧰🖼️",title:"Use Visuals/Props Intentionally",
+    bullets:["Add an aid only if it clarifies a point.","Remove anything that distracts from you."],
+    exercise:"Choose one prop or visual that anchors your key idea; script the moment you reveal it." },
+  { id:22,color:"#dc2626",emoji:"😄🎯",title:"Use Humor Strategically",
+    bullets:["Keep it light, relevant, and inclusive.","Let the story do the work—don’t force jokes."],
+    exercise:"Write one gentle, self-aware line tied to your topic; test it with a friend." },
+  { id:23,color:"#22d3ee",emoji:"🔁✅",title:"Close the Loop",
+    bullets:["Restate the core message and action.","Tie your ending back to your opening."],
+    exercise:"Write a 20-second close that mirrors your opener and includes a concrete next step." }
+];
+
+// DOM helpers
+const grid = document.getElementById('grid');
+const bar = document.getElementById('bar');
+const pct = document.getElementById('pct');
+const q = document.getElementById('q');
+const showPendingBtn = document.getElementById('showPending');
+
+function speak(text){
+  if(!('speechSynthesis' in window)) return alert('Speech not supported in this browser.');
+  window.speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+
+function isDone(id){ return localStorage.getItem('ps_done_'+id)==='1'; }
+function setDone(id,val){ localStorage.setItem('ps_done_'+id, val ? '1':'0'); updateProgress(); }
+
+function makeCard(rule){
+  const card = document.createElement('article'); card.className='card'; card.dataset.id=rule.id;
+  card.style.setProperty('--accent', rule.color);
+  if(isDone(rule.id)) card.classList.add('done');
+
+  const doneMark = document.createElement('div'); doneMark.className='done'; doneMark.textContent='✓ Done';
+  card.appendChild(doneMark);
+
+  const head = document.createElement('div'); head.className='card-head'; head.setAttribute('role','button'); head.tabIndex=0;
+  head.innerHTML = `
+     <div class="num">${rule.id}</div>
+     <div class="emoji" aria-hidden="true">${rule.emoji}</div>
+     <div>
+       <div class="title">${rule.title}</div>
+       <div class="small" style="color:#ffffffdb">${rule.bullets[0]}</div>
+     </div>
+     <div class="rule-actions">
+       <span class="chip">learn</span>
+     </div>`;
+  card.appendChild(head);
+
+  const body = document.createElement('div'); body.className='body'; body.innerHTML = `
+      <ul>${rule.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="inline-btn mark">${isDone(rule.id)?'✔️ Marked':'✅ Mark done'}</button>
+        <button class="inline-btn speak">🔊 Speak</button>
+        <button class="inline-btn try">🧪 Try it</button>
+      </div>
+      <details style="margin-top:8px">
+        <summary>Mini-exercise</summary>
+        <div style="padding-top:6px">${rule.exercise}</div>
+      </details>
+  `;
+  card.appendChild(body);
+
+  function toggleOpen(){ body.classList.toggle('open'); }
+  head.addEventListener('click', toggleOpen);
+  head.addEventListener('keypress', (e)=>{ if(e.key==='Enter' || e.key===' ') toggleOpen(); });
+
+  body.querySelector('.mark').addEventListener('click', (e)=>{
+    const now = !isDone(rule.id);
+    setDone(rule.id, now);
+    e.target.textContent = now ? '✔️ Marked':'✅ Mark done';
+    card.classList.toggle('done', now);
+  });
+  body.querySelector('.speak').addEventListener('click', ()=>{
+    const text = `${rule.title}. ${rule.bullets.join(' ')}`;
+    speak(text);
+  });
+  body.querySelector('.try').addEventListener('click', ()=>{
+    alert(rule.exercise);
+  });
+
+  return card;
+}
+
+function render(){
+  grid.innerHTML='';
+  for(const rule of rules){
+    grid.appendChild(makeCard(rule));
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  const done = rules.filter(r=>isDone(r.id)).length;
+  const ratio = (done / rules.length);
+  bar.style.width = (ratio*100).toFixed(0)+'%';
+  pct.textContent = (ratio*100).toFixed(0)+'%';
+  showPendingBtn.textContent = filterPending ? 'Show all' : 'Show pending';
+}
+
+let filterPending = false;
+document.getElementById('reset').addEventListener('click', ()=>{
+  if(confirm('Clear all progress?')){
+    rules.forEach(r=>setDone(r.id,false));
+    document.querySelectorAll('.card').forEach(c=>c.classList.remove('done'));
+    updateProgress();
+  }
+});
+
+document.getElementById('random').addEventListener('click', ()=>{
+  const pool = Array.from(document.querySelectorAll(filterPending?'.card:not(.done)':'.card'));
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  if(pick){
+    pick.classList.add('highlight');
+    pick.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(()=>pick.classList.remove('highlight'),1400);
+  }
+});
+
+document.getElementById('speakAll').addEventListener('click', ()=>{
+  const text = rules.map(r=>`${r.title}. ${r.bullets.join(' ')}`).join(' ');
+  speak(text);
+});
+
+showPendingBtn.addEventListener('click', ()=>{
+  filterPending = !filterPending;
+  Array.from(document.querySelectorAll('.card')).forEach(c=>{
+    c.classList.toggle('hidden', filterPending && c.classList.contains('done'));
+  });
+  updateProgress();
+});
+
+q.addEventListener('input', ()=>{
+  const term = q.value.trim().toLowerCase();
+  for(const card of document.querySelectorAll('.card')){
+    const id = +card.dataset.id;
+    const rule = rules.find(r=>r.id===id);
+    const hay = (rule.title + ' ' + rule.bullets.join(' ')).toLowerCase();
+    card.style.display = hay.includes(term) ? '' : 'none';
+  }
+});
+
+window.addEventListener('keydown', (e)=>{
+  if(e.key === '/'){ e.preventDefault(); q.focus(); }
+  if(e.key.toLowerCase() === 'r'){ document.getElementById('random').click(); }
+  if(e.key === '.'){ q.value=''; q.dispatchEvent(new Event('input')); }
+});
+
+render();
+</script>
+</body>
+</html>
